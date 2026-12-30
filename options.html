@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MeTube 助手 · 设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div class="hero-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+      </div>
+      <div>
+        <h1>MeTube 助手</h1>
+        <p>配置 MeTube 服务器地址与默认下载行为。所有设置会自动保存。</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>MeTube 服务器</h2>
+      <p class="desc">可以配置多台服务器并随时切换。默认发送到「当前使用」的那台。</p>
+      <div id="serverList" class="server-list"></div>
+      <div class="row">
+        <button class="btn" id="btnAddServer">+ 添加服务器</button>
+        <button class="btn ghost" id="btnTestAll">测试全部</button>
+      </div>
+      <div class="note" id="testResult" hidden></div>
+    </section>
+
+    <section class="card">
+      <h2>默认下载参数</h2>
+      <p class="desc">悬浮球、右键菜单、快捷键发送时会使用这些参数；插件默认强制「最高画质」。</p>
+      <div class="grid">
+        <label class="field">
+          <span>下载类型</span>
+          <select id="oType"></select>
+        </label>
+        <label class="field">
+          <span>画质</span>
+          <select id="oQuality"></select>
+        </label>
+        <label class="field">
+          <span>格式</span>
+          <select id="oFormat"></select>
+        </label>
+        <label class="field" id="fCodec">
+          <span>视频编码</span>
+          <select id="oCodec"></select>
+        </label>
+        <label class="field">
+          <span>保存文件夹</span>
+          <input id="oFolder" type="text" placeholder="留空使用 MeTube 默认目录" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>播放列表下载上限</span>
+          <input id="oPlaylistLimit" type="number" min="0" step="1" placeholder="0 = 不限制" />
+        </label>
+      </div>
+      <div class="switches">
+        <label class="sw">
+          <input type="checkbox" id="oAutoStart" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>自动开始下载</b><em>关闭后只加入队列，需要手动开始</em></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="oForceBest" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>一键发送时强制最高画质</b><em>悬浮球 / 右键菜单 / 快捷键始终请求 Best，不受上面画质设置影响</em></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>链接处理</h2>
+      <div class="switches">
+        <label class="sw">
+          <input type="checkbox" id="oStripPlaylist" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>自动去除播放列表参数</b><em>发送 YouTube 时去掉 list / index，只下载当前视频</em></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="oDedupe" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>发送前检查重复</b><em>已在队列或历史中的视频不再重复添加</em></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>界面与提示</h2>
+      <div class="switches">
+        <label class="sw">
+          <input type="checkbox" id="oFloatBtn" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>在视频页面显示悬浮按钮</b><em>可拖动到任意位置，位置会被记住</em></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="oPageToast" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>页面内弹出结果提示</b><em>发送成功 / 失败时在网页右下角显示卡片</em></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="oTrack" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>在提示卡片中跟踪下载进度</b><em>显示百分比、速度与剩余时间，完成后自动更新</em></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="oNotify" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>系统通知</b><em>在没有网页上下文时（如浏览器内置页面）用系统通知提示</em></span>
+        </label>
+        <label class="sw">
+          <input type="checkbox" id="oBadge" />
+          <span class="sw-ui"></span>
+          <span class="sw-txt"><b>图标角标反馈</b><em>发送结果用 ✓ / ! 短暂显示在扩展图标上</em></span>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>高级 · 故障排查</h2>
+      <p class="desc">
+        插件会自动移除发往 MeTube 的 <code>Origin</code> 请求头，因此<strong>无需修改服务器配置</strong>即可正常使用。
+        若仍出现 403，可把下面的扩展 Origin 加入 MeTube 的 <code>CORS_ALLOWED_ORIGINS</code> 环境变量。
+      </p>
+      <div class="kv">
+        <span class="k">扩展 ID</span>
+        <code id="extId">—</code>
+        <button class="btn tiny" id="btnCopyId">复制</button>
+      </div>
+      <div class="kv">
+        <span class="k">扩展 Origin</span>
+        <code id="extOrigin">—</code>
+        <button class="btn tiny" id="btnCopyOrigin">复制</button>
+      </div>
+      <div class="kv">
+        <span class="k">请求头改写规则</span>
+        <code id="dnrStatus">检测中…</code>
+        <button class="btn tiny" id="btnSyncDnr">重新应用</button>
+      </div>
+      <details class="details">
+        <summary>Docker 部署时如何添加 CORS 白名单</summary>
+        <pre>-e CORS_ALLOWED_ORIGINS=chrome-extension://你的扩展ID</pre>
+        <p class="desc" style="margin-top:8px">多个来源用英文逗号分隔。修改后需要重启容器。</p>
+      </details>
+      <details class="details">
+        <summary>快捷键</summary>
+        <p class="desc" style="margin-top:8px">
+          默认 <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> 可把当前页面发送到 MeTube。
+          若被其他扩展占用，可在 <code>chrome://extensions/shortcuts</code> 中修改。
+        </p>
+      </details>
+    </section>
+
+    <footer class="foot">
+      <span id="saveHint" class="save-hint">已保存</span>
+    </footer>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
